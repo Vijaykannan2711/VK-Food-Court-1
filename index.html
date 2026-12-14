@@ -1,0 +1,206 @@
+<title>VK Food Court</title>
+<meta name="claude:search" content="Restaurant food ordering app for VK Food Court. Pick items from a menu with pictures, choose dine-in with a table number or parcel (Rs.20 extra), and get a bill with CGST and SGST and an order number. Dark plum and wine gradient with saffron accents. Like a billing or POS screen for a hotel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky header, menu grid on the left, order/bill panel on the right (stacks on phones with a bottom bar) */
+:root{
+  --bg1:#1a0f2e; --bg2:#4a0f33; --ink:#fdf6ec; --muted:#cdbcd2; --accent:#ffb703; --accent-ink:#2a1200;
+  --card:rgba(255,255,255,.08); --card-strong:rgba(255,255,255,.13); --line:rgba(255,255,255,.16);
+  --veg:#3ddc84; --nonveg:#ff5c5c;
+  --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Inter",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg1)}
+body{margin:0;font-family:var(--body);color:var(--ink);background:var(--bg1);
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,183,3,.18),transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;min-height:100%;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+button,input{font:inherit;color:inherit}
+header{padding-block:18px 10px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,5vw,2.4rem);margin:0;line-height:1;letter-spacing:.02em;color:var(--accent)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.meta{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:.9rem}
+.pill b{font-family:var(--display);font-size:1.1rem;color:var(--accent)}
+.pill input{width:64px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-align:center;font-weight:600}
+.pill input:disabled{opacity:.4}
+.layout{max-width:1180px;margin:0 auto;display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 370px;align-items:start}#cart{position:sticky;top:12px}.bar{display:none!important}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:thin}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:500;color:var(--muted)}
+.tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+h2{font-family:var(--display);font-size:1.5rem;margin:6px 0 10px;letter-spacing:.06em}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;min-width:0}
+.item.in{border-color:var(--accent);background:var(--card-strong)}
+.pic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:2.7rem;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 8px 18px rgba(0,0,0,.3)}
+.dot{position:absolute;top:10px;left:10px;width:14px;height:14px;border:2px solid;border-radius:3px;display:grid;place-items:center}
+.dot::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.dot.veg{color:var(--veg)}.dot.non{color:var(--nonveg)}
+.name{font-weight:600;font-size:.95rem;line-height:1.25;min-height:2.4em;display:grid;place-items:center}
+.price{color:var(--accent);font-family:var(--display);font-weight:600;font-size:1.1rem}
+.add{width:100%;border:0;border-radius:12px;padding:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.add:hover{filter:brightness(1.08)}
+.step{display:flex;align-items:center;justify-content:space-between;width:100%;background:rgba(0,0,0,.28);border-radius:12px;padding:3px}
+.step button{width:34px;height:32px;border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:1.1rem;cursor:pointer}
+.step span{font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.3);padding:4px;border-radius:12px;margin-bottom:12px}
+.seg button{border:0;border-radius:9px;padding:9px;background:transparent;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.lines{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px;max-height:300px;overflow-y:auto}
+.lines li{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}
+.lines .q{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:.92rem}
+.sum{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:5px;font-size:.92rem}
+.sum div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.sum .muted{color:var(--muted)}
+.sum .grand{font-family:var(--display);font-size:1.45rem;color:var(--accent);border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.place{width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:1rem;cursor:pointer}
+.place:disabled{opacity:.45;cursor:not-allowed}
+.clear{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:8px;width:100%}
+.msg{color:#ffb4a8;font-size:.88rem;margin:8px 0 0;min-height:1.2em}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(26,15,46,.94);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar button{border:0;border-radius:12px;padding:11px 18px;background:var(--accent);color:var(--accent-ink);font-weight:800;cursor:pointer}
+.ok{text-align:center}
+.ok .tick{font-size:3rem}
+.receipt{font-family:ui-monospace,Menlo,Consolas,monospace;text-align:left;background:rgba(0,0,0,.3);border-radius:12px;padding:12px;font-size:.84rem;white-space:pre-wrap;margin:10px 0;overflow-x:auto}
+@media(prefers-reduced-motion:no-preference){.item,.add{transition:transform .12s}.item:hover{transform:translateY(-2px)}}
+</style>
+
+<header>
+  <div class="brand"><h1>VK FOOD COURT</h1><p>Tap Add to build your order</p></div>
+  <div class="meta">
+    <label class="pill" for="table">Table No <input id="table" type="number" min="1" inputmode="numeric" placeholder="--"></label>
+    <div class="pill">Order No <b id="orderNo">1</b></div>
+  </div>
+</header>
+
+<main class="layout">
+  <section aria-label="Menu">
+    <h2>MENU</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="Categories"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <aside id="cart" class="panel" aria-label="Your order">
+    <div id="orderView">
+      <div class="seg" role="group" aria-label="Order type">
+        <button id="modeDine" aria-pressed="true">Dine-in</button>
+        <button id="modeParcel" aria-pressed="false">Parcel +Rs.20</button>
+      </div>
+      <ul class="lines" id="lines"></ul>
+      <div class="sum" id="sum"></div>
+      <button class="place" id="place" disabled>Place Order</button>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="clear" id="clear">Clear order</button>
+    </div>
+    <div id="doneView" class="ok" hidden></div>
+  </aside>
+</main>
+
+<div class="bar"><div><b id="barCount">0 items</b><br><span id="barTotal">Rs.0.00</span></div><button id="viewCart">View order</button></div>
+
+<script>
+var HOTEL="VK FOOD COURT", PARCEL=20, CGST=2.5, SGST=2.5;
+// [id, name, price, emoji, category, veg]
+var ITEMS=[
+ [1,"Idli",30,"🍚","Breakfast",1],[2,"Dosa",50,"🥞","Breakfast",1],[3,"Pongal",60,"🍲","Breakfast",1],
+ [13,"Vada",15,"🍩","Breakfast",1],[14,"Poori",50,"🫓","Breakfast",1],[5,"Parotta",40,"🫓","Breakfast",1],[8,"Chappati",25,"🫓","Breakfast",1],
+ [4,"Chicken Biryani",150,"🍛","Rice & Biryani",0],[9,"Mutton Biryani",220,"🍛","Rice & Biryani",0],[15,"Egg Biryani",130,"🍛","Rice & Biryani",0],
+ [7,"Fried Rice",120,"🍚","Rice & Biryani",1],[21,"Kushka",90,"🍚","Rice & Biryani",1],
+ [19,"Veg Meals",100,"🍱","Meals & Curries",1],[20,"Non Veg Meals",150,"🍱","Meals & Curries",0],[22,"Paneer Butter Masala",180,"🧈","Meals & Curries",1],
+ [16,"Egg Masala",90,"🍳","Egg Items",0],[17,"Egg Roll",60,"🌯","Egg Items",0],[18,"Boiled Egg",12,"🥚","Egg Items",0],
+ [10,"Grill",250,"🍗","Starters & Grill",0],[11,"Tandoori",230,"🍗","Starters & Grill",0],[12,"Chilly Chicken",170,"🌶️","Starters & Grill",0],
+ [6,"Tea",15,"🍵","Drinks",1],[23,"Coffee",20,"☕","Drinks",1],[24,"Boost",25,"🥛","Drinks",1]
+];
+var CATS=["All"].concat(ITEMS.map(function(i){return i[4]}).filter(function(c,i,a){return a.indexOf(c)===i}));
+var cart={}, parcel=false, cat="All", orderNo=1;
+var $=function(id){return document.getElementById(id)};
+function money(n){return "Rs."+n.toFixed(2)}
+function r2(n){return Math.round(n*100)/100}
+try{orderNo=parseInt(localStorage.getItem("vk_order_no"),10)||1}catch(e){}
+
+function totals(){
+  var sub=0;ITEMS.forEach(function(i){if(cart[i[0]])sub+=i[2]*cart[i[0]]});
+  var food=sub; if(parcel&&food>0)sub+=PARCEL;
+  var c=r2(sub*CGST/100), s=r2(sub*SGST/100);
+  return {food:food,sub:sub,cgst:c,sgst:s,gst:r2(c+s),grand:r2(sub+c+s)};
+}
+function count(){var n=0;for(var k in cart)n+=cart[k];return n}
+
+function renderTabs(){
+  $("tabs").innerHTML=CATS.map(function(c){return '<button class="tab" data-cat="'+c.replace(/&/g,"&amp;")+'" aria-pressed="'+(c===cat)+'">'+c.replace(/&/g,"&amp;")+'</button>'}).join("");
+}
+function renderGrid(){
+  $("grid").innerHTML=ITEMS.filter(function(i){return cat==="All"||i[4]===cat}).map(function(i){
+    var q=cart[i[0]]||0, hue=(i[0]*47)%360;
+    var action=q?'<div class="step"><button data-minus="'+i[0]+'" aria-label="Remove one '+i[1]+'">−</button><span>'+q+'</span><button data-plus="'+i[0]+'" aria-label="Add one '+i[1]+'">+</button></div>'
+                 :'<button class="add" data-plus="'+i[0]+'">Add</button>';
+    return '<div class="item'+(q?' in':'')+'"><span class="dot '+(i[5]?'veg':'non')+'" title="'+(i[5]?'Veg':'Non-veg')+'"></span>'+
+      '<div class="pic" style="background:radial-gradient(circle at 30% 25%,hsl('+hue+' 80% 62%),hsl('+((hue+40)%360)+' 70% 32%))">'+i[3]+'</div>'+
+      '<div class="name">'+i[1]+'</div><div class="price">Rs.'+i[2]+'</div>'+action+'</div>';
+  }).join("");
+}
+function renderCart(){
+  var t=totals(), n=count();
+  var rows=ITEMS.filter(function(i){return cart[i[0]]}).map(function(i){
+    return '<li><span>'+i[1]+' <span class="q">× '+cart[i[0]]+'</span></span><span>'+money(i[2]*cart[i[0]])+'</span></li>';
+  }).join("");
+  $("lines").innerHTML=rows||'<li class="empty">Your order is empty. Tap Add on any item.</li>';
+  $("sum").innerHTML=n?
+    '<div><span>Food total</span><span>'+money(t.food)+'</span></div>'+
+    (parcel?'<div><span>Parcel charge</span><span>'+money(PARCEL)+'</span></div>':'')+
+    '<div class="muted"><span>Subtotal</span><span>'+money(t.sub)+'</span></div>'+
+    '<div class="muted"><span>CGST ('+CGST+'%)</span><span>'+money(t.cgst)+'</span></div>'+
+    '<div class="muted"><span>SGST ('+SGST+'%)</span><span>'+money(t.sgst)+'</span></div>'+
+    '<div class="grand"><span>Grand Total</span><span>'+money(t.grand)+'</span></div>':"";
+  $("place").disabled=!n;
+  $("barCount").textContent=n+(n===1?" item":" items");
+  $("barTotal").textContent=money(t.grand);
+}
+function renderAll(){renderGrid();renderCart()}
+
+function setMode(p){
+  parcel=p;
+  $("modeDine").setAttribute("aria-pressed",String(!p));
+  $("modeParcel").setAttribute("aria-pressed",String(p));
+  $("table").disabled=p; $("msg").textContent="";
+  renderCart();
+}
+function receipt(t,tableText,no){
+  var L=[HOTEL,"Order No: "+no,"Table No: "+tableText,"----------------------------"];
+  ITEMS.forEach(function(i){if(cart[i[0]])L.push(i[1]+" x"+cart[i[0]]+" - Rs."+(i[2]*cart[i[0]]))});
+  if(parcel)L.push("Parcel charge - Rs."+PARCEL);
+  L.push("----------------------------","Subtotal: "+money(t.sub),"CGST ("+CGST+"%): "+money(t.cgst),"SGST ("+SGST+"%): "+money(t.sgst),"Total GST ("+(CGST+SGST)+"%): "+money(t.gst),"GRAND TOTAL: "+money(t.grand));
+  return L.join("\n");
+}
+function placeOrder(){
+  var tv=$("table").value.trim();
+  if(!parcel&&!tv){$("msg").textContent="Enter your Table No at the top, or choose Parcel.";$("table").focus();return}
+  var t=totals(), no=orderNo, text=receipt(t,parcel?"Parcel":tv,no);
+  $("doneView").innerHTML='<div class="tick">✅</div><h2>Order Confirmed!</h2><p>Order No <b>'+no+'</b>. Your food will be ready soon. Thank you!</p><pre class="receipt">'+text+'</pre><button class="place" id="again">New Order</button>';
+  $("orderView").hidden=true;$("doneView").hidden=false;
+  orderNo++;try{localStorage.setItem("vk_order_no",String(orderNo))}catch(e){}
+  $("orderNo").textContent=orderNo;
+  cart={};renderGrid();$("barCount").textContent="0 items";$("barTotal").textContent=money(0);
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cat){cat=b.dataset.cat;renderTabs();renderGrid();return}
+  if(b.dataset.plus){var id=b.dataset.plus;cart[id]=(cart[id]||0)+1;$("msg").textContent="";renderAll();return}
+  if(b.dataset.minus){var m=b.dataset.minus;cart[m]--;if(cart[m]<=0)delete cart[m];renderAll();return}
+  if(b.id==="modeDine")setMode(false);
+  if(b.id==="modeParcel")setMode(true);
+  if(b.id==="place")placeOrder();
+  if(b.id==="clear"){cart={};$("msg").textContent="";renderAll()}
+  if(b.id==="again"){$("doneView").hidden=true;$("orderView").hidden=false;renderAll()}
+  if(b.id==="viewCart")$("cart").scrollIntoView({behavior:"smooth"});
+});
+$("orderNo").textContent=orderNo;
+renderTabs();renderAll();
+</script>
